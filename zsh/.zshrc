@@ -26,8 +26,8 @@ if [[ $TMUX = "" ]]; then
 fi
 
 # set aliases
-alias update-package-list="pacman -Qqne > $HOME/mhome/coding/bash/install_scripts/cachyos/packages/pacman;\
-    pacman -Qqme > $HOME/mhome/coding/bash/install_scripts/cachyos/packages/aur"
+alias update-package-list="pacman -Qqne > $HOME/mhome/dev/bash/install_scripts/cachyos/packages/pacman;\
+    pacman -Qqme > $HOME/mhome/dev/bash/install_scripts/cachyos/packages/aur"
 alias chafa="TERM=foot chafa"
 alias pcp="pcopy copy"
 alias ppaste="pcopy paste"
@@ -68,9 +68,18 @@ case ":$PATH:" in
 esac
 # pnpm end
 
-#THIS MUST BE AT THE END OF THE FILE FOR SDKMAN TO WORK!!!
-export SDKMAN_DIR="$HOME/.sdkman"
-[[ -s "$HOME/.sdkman/bin/sdkman-init.sh" ]] && source "$HOME/.sdkman/bin/sdkman-init.sh"
 PROG=pcopy source ~/.config/pcopy/autocomplete_zsh
 PROG=pcp source ~/.config/pcopy/autocomplete_zsh
 PROG=ppaste source ~/.config/pcopy/autocomplete_zsh
+
+# BEGIN opam configuration
+# This is useful if you're using opam as it adds:
+#   - the correct directories to the PATH
+#   - auto-completion for the opam binary
+# This section can be safely removed at any time if needed.
+[[ ! -r '/home/konji/.opam/opam-init/init.zsh' ]] || source '/home/konji/.opam/opam-init/init.zsh' > /dev/null 2> /dev/null; true
+# END opam configuration
+
+#THIS MUST BE AT THE END OF THE FILE FOR SDKMAN TO WORK!!!
+export SDKMAN_DIR="$HOME/.sdkman"
+[[ -s "$HOME/.sdkman/bin/sdkman-init.sh" ]] && source "$HOME/.sdkman/bin/sdkman-init.sh"

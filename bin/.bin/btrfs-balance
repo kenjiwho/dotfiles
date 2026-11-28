@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+sudo btrfs balance start --full-balance /
+sudo btrfs fi us /
+btrfs fi df /
