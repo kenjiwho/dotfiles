@@ -45,6 +45,7 @@ vim.lsp.enable("tinymist") -- typst
 vim.lsp.enable("jdtls") -- java
 vim.lsp.enable({ "vue_ls", "vtsls" }) -- vue
 vim.lsp.enable("qmlls") -- qml
+vim.lsp.enable("ocamllsp") -- ocaml
 
 -- keymaps
 vim.keymap.set("n", "<leader>rn", vim.lsp.buf.rename)

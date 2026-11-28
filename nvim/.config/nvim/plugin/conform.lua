@@ -32,6 +32,7 @@ require("conform").setup({
         vue = { "oxfmt" },
         odin = { "odinfmt" },
         qml = { "qmlformat" },
+        ocaml = { "ocamlformat" },
     },
     formatters = {
         stylua = {
