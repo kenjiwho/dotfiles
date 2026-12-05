@@ -10,8 +10,9 @@ local _99 = require("99")
 local cwd = vim.uv.cwd()
 local basename = vim.fs.basename(cwd)
 _99.setup({
-    -- provider = _99.Providers.ClaudeCodeProvider,  -- default: OpenCodeProvider
-    -- provider = _99.Providers.GeminiCLIProvider,
+    provider = _99.Providers.OpenCodeProvider,
+    model = "opencode/big-pickle",
+
     logger = {
         level = _99.DEBUG,
         path = "/tmp/" .. basename .. ".99.debug",
