@@ -1,0 +1,125 @@
+#!/bin/env /usr/bin/zsh
+
+# python
+python_check() {
+    local files=( *.py(N) )
+    [[ ${#files} > 0 || -f .python-version || -f pyproject.toml || -d .venv ]]
+}
+python_get_version() {
+    local icon=""
+    local name="Python"
+    local version=""
+
+    if [[ -d .venv ]]; then
+        version="$(.venv/bin/python --version 2>&1 | awk '{print $2}')"
+    elif [[ -f .python-version ]]; then
+        version="$(cat .python-version)"
+    elif [[ -f pyproject.toml ]]; then
+        local line="$(grep -m1 'requires-python' pyproject.toml)"
+        [[ "$line" =~ ([0-9]+(\.[0-9]+)*) ]] && version="$match[1]"
+    elif command -v python >/dev/null; then
+        version="$(python --version)"
+    fi
+
+    echo "%F{#ffd243}%B$icon $name $version%b%f"
+}
+
+# zig
+zig_check() {
+    local files=( *.zig(N) )
+    [[ ${#files} > 0 || -f build.zig.zon ]]
+}
+zig_get_version() {
+    local icon=""
+    local name="Zig"
+    local version=""
+    local s_version=""
+    local p_version=""
+
+    if command -v zig >/dev/null; then
+        s_version="$(zig version)"
+    fi
+    if [[ -f build.zig.zon ]]; then
+        local line="$(grep -m1 'minimum_zig_version' build.zig.zon)"
+        [[ "$line" =~ ([0-9]+(\.[0-9]+)*) ]] && p_version="$match[1]"
+    else
+        p_version="$s_version"
+    fi
+
+    if [[ "$s_version" == "$p_version" ]]; then
+        version="$s_version"
+    else
+        version="$s_version %F{#e80408}-> $p_version"
+    fi
+
+    echo "%F{#f7a41d}%B$icon $name $version%b%f"
+}
+
+# odin
+odin_check() {
+    local files=( *.odin(N) )
+    [[ ${#files} > 0 ]]
+}
+odin_get_version() {
+    local icon="Ø"
+    local name="Odin"
+    local version=""
+
+    if command -v odin >/dev/null; then
+        version="${${=$(odin version)}[3]%%:*}"
+    fi
+
+    echo "%F{#3783d1}%B$icon $name $version%b%f"
+}
+
+# ocaml
+ocaml_check() {
+    local files=( *.ml(N) )
+    [[ ${#files} > 0 || -d _opam || -f dune-project || -f *.opam ]]
+}
+ocaml_get_version() {
+    local icon=""
+    local name="OCaml"
+    local version=""
+    local env_name=""
+
+    if command -v opam >/dev/null; then
+        local line="$(opam switch list 2>/dev/null | grep →)"
+        local fields=(${=line})
+        env_name=${fields[2]:t}
+        version=$fields[6]
+    fi
+
+    echo "%F{#ec6813}%B$icon $name $version ($env_name)%b%f"
+}
+
+# c
+c_check() {
+    local files=( *.c(N) )
+    [[ ${#files} > 0 || -f Makefile || -f CMakeLists.txt ]]
+}
+c_get_version() {
+    local icon=""
+    local name="C"
+    local version=""
+
+    if command -v gcc >/dev/null; then
+        version="${${=$(gcc --version | grep gcc)}[3]}-gcc"
+    elif command -v clang >/dev/null; then
+        version="${${=$(clang --version | grep clang)}[3]}-clang"
+    fi
+
+    echo "%F{#03599c}%B$icon $name $version%b%f"
+}
+
+if python_check; then
+    echo "$(python_get_version)"
+elif zig_check; then
+    echo "$(zig_get_version)"
+elif odin_check; then
+    echo "$(odin_get_version)"
+elif ocaml_check; then
+    echo "$(ocaml_get_version)"
+elif c_check; then
+    echo "$(c_get_version)"
+fi
