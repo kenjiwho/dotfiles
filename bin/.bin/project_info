@@ -11,14 +11,13 @@ python_get_version() {
     local version=""
 
     if [[ -d .venv ]]; then
-        version="$(.venv/bin/python --version 2>&1 | awk '{print $2}')"
+        version="${${=$(.venv/bin/python --version)}[2]}"
     elif [[ -f .python-version ]]; then
         version="$(cat .python-version)"
     elif [[ -f pyproject.toml ]]; then
-        local line="$(grep -m1 'requires-python' pyproject.toml)"
-        [[ "$line" =~ ([0-9]+(\.[0-9]+)*) ]] && version="$match[1]"
+        [[ "$(grep -m1 'requires-python' pyproject.toml)" =~ ([0-9]+(\.[0-9]+)*) ]] && version="$match[1]"
     elif command -v python >/dev/null; then
-        version="$(python --version)"
+        version="${${=$(python --version)}[2]}"
     fi
 
     echo "%F{#ffd243}%B$icon $name $version%b%f"
@@ -40,8 +39,7 @@ zig_get_version() {
         s_version="$(zig version)"
     fi
     if [[ -f build.zig.zon ]]; then
-        local line="$(grep -m1 'minimum_zig_version' build.zig.zon)"
-        [[ "$line" =~ ([0-9]+(\.[0-9]+)*) ]] && p_version="$match[1]"
+        [[ "$(grep -m1 'minimum_zig_version' build.zig.zon)" =~ ([0-9]+(\.[0-9]+)*) ]] && p_version="$match[1]"
     else
         p_version="$s_version"
     fi
@@ -72,6 +70,23 @@ odin_get_version() {
     echo "%F{#3783d1}%B$icon $name $version%b%f"
 }
 
+# go
+go_check() {
+    local files=( *.go(N) )
+    [[ ${#files} > 0 || -f go.mod ]]
+}
+go_get_version() {
+    local icon=""
+    local name="Go"
+    local version=""
+
+    if command -v odin >/dev/null; then
+        [[ "$(go version)" =~ ([0-9]+(\.[0-9]+)*) ]] && version="$match[1]"
+    fi
+
+    echo "%F{#79d4fd}%B$icon $name $version%b%f"
+}
+
 # ocaml
 ocaml_check() {
     local files=( *.ml(N) )
@@ -84,13 +99,29 @@ ocaml_get_version() {
     local env_name=""
 
     if command -v opam >/dev/null; then
-        local line="$(opam switch list 2>/dev/null | grep →)"
-        local fields=(${=line})
+        local fields=(${=$(opam switch list 2>/dev/null | grep →)})
         env_name=${fields[2]:t}
         version=$fields[6]
     fi
 
     echo "%F{#ec6813}%B$icon $name $version ($env_name)%b%f"
+}
+
+# gleam
+gleam_check() {
+    local files=( *.gleam(N) )
+    [[ ${#files} > 0 || -f gleam.toml ]]
+}
+gleam_get_version() {
+    local icon=""
+    local name="Gleam"
+    local version=""
+
+    if command -v gleam >/dev/null; then
+        version="${${=$(gleam --version)}[2]}"
+    fi
+
+    echo "%F{#ffaff3}%B$icon $name $version%b%f"
 }
 
 # c
@@ -112,14 +143,56 @@ c_get_version() {
     echo "%F{#03599c}%B$icon $name $version%b%f"
 }
 
+# lua
+lua_check() {
+    local files=( *.lua(N) )
+    [[ ${#files} > 0 || -f Makefile || -f CMakeLists.txt ]]
+}
+lua_get_version() {
+    local icon=""
+    local name="Lua"
+    local version=""
+
+    if command -v lua >/dev/null; then
+        version="${${=$(lua -v)}[2]}"
+    fi
+
+    echo "%F{#607aab}%B$icon $name $version%b%f"
+}
+
+# rust
+rust_check() {
+    local files=( *.rs(N) )
+    [[ ${#files} > 0 || -f Cargo.toml ]]
+}
+rust_get_version() {
+    local icon=""
+    local name="Rust"
+    local version=""
+
+    if command -v lua >/dev/null; then
+        version="${${=$(rustc --version)}[2]}"
+    fi
+
+    echo "%F{#f74c00}%B$icon $name $version%b%f"
+}
+
 if python_check; then
     echo "$(python_get_version)"
 elif zig_check; then
     echo "$(zig_get_version)"
 elif odin_check; then
     echo "$(odin_get_version)"
+elif go_check; then
+    echo "$(go_get_version)"
 elif ocaml_check; then
     echo "$(ocaml_get_version)"
+elif gleam_check; then
+    echo "$(gleam_get_version)"
 elif c_check; then
     echo "$(c_get_version)"
+elif lua_check; then
+    echo "$(lua_get_version)"
+elif rust_check; then
+    echo "$(rust_get_version)"
 fi
