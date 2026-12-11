@@ -6,7 +6,7 @@ binds {
     Mod+D hotkey-overlay-title="Run an Application: fuzzel" { spawn-sh "pkill fuzzel || fuzzel"; }
     Super+Alt+L hotkey-overlay-title="Lock the Screen: swaylock" { spawn "swaylock"; }
     Mod+V hotkey-overlay-title="Open Clipboard Manager: clipse" { spawn "foot" "--app-id=com.example.clipse" "-e" "clipse"; }
-    Mod+Period hotkey-overlay-title="Emoji picker" { spawn "rofimoji"; }
+    Mod+Period hotkey-overlay-title="Emoji picker" { spawn "rofimoji" "-a" "copy"; }
 
     // "-l 1.0" limits the volume to 100%.
     XF86AudioRaiseVolume allow-when-locked=true {
