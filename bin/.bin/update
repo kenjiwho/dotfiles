@@ -1,5 +1,8 @@
 #!/bin/env /usr/bin/bash
 
+# aurscanner integration
+source /usr/share/aur-scan/integration.bash
+
 echo '=============================='
 echo 'Updating pacman and AUR packages...'
 echo '=============================='
