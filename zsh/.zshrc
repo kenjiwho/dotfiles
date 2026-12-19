@@ -57,6 +57,9 @@ export PATH="/home/konji/.bun/bin:$PATH" # bun cli
 # aurscanner integration
 source /usr/share/aur-scan/integration.zsh
 
+# nvm integration
+source /usr/share/nvm/init-nvm.sh
+
 # pnpm
 export PNPM_HOME="/home/konji/.local/share/pnpm"
 case ":$PATH:" in
